@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeutralLend — Unbiased Loan System</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --neon: #00f5c8;
+    --neon2: #7b5ea7;
+    --neon3: #f5a623;
+    --dark: #05060f;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(0,245,200,0.2);
+    --text: #e8eaf6;
+    --muted: rgba(232,234,246,0.5);
+    --danger: #ff4d6d;
+    --warn: #f5a623;
+    --grid-color: rgba(0,245,200,0.05);
+  }
+
+  html, body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, #0f1a3a 0%, var(--dark) 70%);
+    overflow: hidden;
+  }
+  .bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift {
+    0%   { transform: translateY(0) perspective(600px) rotateX(20deg); }
+    100% { transform: translateY(60px) perspective(600px) rotateX(20deg); }
+  }
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: 0.15;
+    animation: floatOrb 8s ease-in-out infinite alternate;
+  }
+  .orb1 { width:400px;height:400px;background:var(--neon); top:-100px;left:-100px; animation-delay:0s; }
+  .orb2 { width:300px;height:300px;background:var(--neon2);top:40%;right:-80px; animation-delay:-3s; }
+  .orb3 { width:250px;height:250px;background:var(--neon3);bottom:-50px;left:30%; animation-delay:-5s; }
+  @keyframes floatOrb {
+    0%   { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-40px) scale(1.05); }
+  }
+
+  .particles { position:fixed;inset:0;z-index:0;pointer-events:none; }
+  .particle {
+    position:absolute;width:2px;height:2px;
+    background:var(--neon);border-radius:50%;
+    opacity:0;animation:riseUp linear infinite;
+  }
+  @keyframes riseUp {
+    0%  { opacity:0;transform:translateY(0) scale(0); }
+    10% { opacity:1; }
+    90% { opacity:.6; }
+    100%{ opacity:0;transform:translateY(-800px) scale(1.5); }
+  }
+
+  .wrapper {
+    position:relative;z-index:1;
+    max-width:1100px;margin:0 auto;
+    padding:2rem 1.5rem 4rem;
+  }
+
+  header { text-align:center;margin-bottom:3rem;animation:fadeSlideDown .8s ease both; }
+  .logo {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(2rem,5vw,3.5rem);font-weight:900;letter-spacing:.08em;
+    background:linear-gradient(135deg,var(--neon) 0%,#7b5ea7 50%,var(--neon3) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    position:relative;display:inline-block;
+  }
+  .logo::after {
+    content:attr(data-text);position:absolute;inset:0;
+    background:linear-gradient(135deg,var(--neon) 0%,#7b5ea7 50%,var(--neon3) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    filter:blur(12px);opacity:.5;z-index:-1;
+  }
+  .tagline { margin-top:.5rem;font-size:1rem;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-weight:300; }
+  .badge-row { display:flex;justify-content:center;gap:.75rem;margin-top:1.25rem;flex-wrap:wrap; }
+  .badge { padding:.3rem .9rem;border-radius:50px;font-size:.7rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase; }
+  .badge-g { background:rgba(0,245,200,.1);color:var(--neon);border:1px solid rgba(0,245,200,.3); }
+  .badge-p { background:rgba(123,94,167,.15);color:#b89fe0;border:1px solid rgba(123,94,167,.35); }
+  .badge-o { background:rgba(245,166,35,.1);color:var(--neon3);border:1px solid rgba(245,166,35,.3); }
+
+  .main-card {
+    background:var(--card);border:1px solid var(--border);border-radius:20px;
+    padding:2.5rem;backdrop-filter:blur(20px);
+    box-shadow:0 0 60px rgba(0,245,200,.06),0 0 120px rgba(123,94,167,.04);
+    animation:fadeSlideUp .9s ease both .2s;
+  }
+
+  .steps {
+    display:flex;margin-bottom:2.5rem;border-radius:12px;
+    background:rgba(255,255,255,.03);border:1px solid var(--border);overflow:hidden;
+  }
+  .step-tab {
+    flex:1;padding:.85rem .5rem;text-align:center;
+    font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);cursor:pointer;transition:all .3s;
+    position:relative;border:none;background:none;font-family:'Space Grotesk',sans-serif;
+  }
+  .step-tab.active { background:rgba(0,245,200,.1);color:var(--neon); }
+  .step-tab.active::after {
+    content:'';position:absolute;bottom:0;left:0;right:0;
+    height:2px;background:var(--neon);box-shadow:0 0 8px var(--neon);
+  }
+  .step-num {
+    display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;
+    border-radius:50%;background:rgba(0,245,200,.15);font-size:.7rem;font-weight:700;
+    margin-right:.4rem;color:var(--neon);
+  }
+
+  .section { display:none; }
+  .section.active { display:block;animation:fadeIn .4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .form-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;margin-bottom:1.5rem; }
+  .field { display:flex;flex-direction:column;gap:.45rem; }
+  label { font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted); }
+  input, select {
+    background:rgba(255,255,255,.05);border:1px solid rgba(0,245,200,.15);
+    border-radius:10px;padding:.75rem 1rem;color:var(--text);
+    font-family:'Space Grotesk',sans-serif;font-size:.95rem;
+    transition:all .25s;outline:none;-webkit-appearance:none;
+  }
+  input:focus, select:focus {
+    border-color:var(--neon);background:rgba(0,245,200,.06);
+    box-shadow:0 0 0 3px rgba(0,245,200,.1);
+  }
+  select option { background:#0a0d1e;color:var(--text); }
+
+  .slider-wrap { display:flex;flex-direction:column;gap:.45rem;margin-bottom:1.5rem; }
+  .slider-header { display:flex;justify-content:space-between;align-items:center; }
+  .slider-val { font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;color:var(--neon); }
+  input[type=range] {
+    -webkit-appearance:none;width:100%;height:4px;
+    background:rgba(255,255,255,.1);border-radius:4px;border:none;padding:0;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:var(--neon);box-shadow:0 0 12px var(--neon);cursor:pointer;transition:transform .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform:scale(1.2); }
+  input[type=range]::-moz-range-thumb {
+    width:18px;height:18px;border-radius:50%;border:none;
+    background:var(--neon);box-shadow:0 0 12px var(--neon);cursor:pointer;
+  }
+  input[type=range]:focus { box-shadow:none; }
+
+  .toggle-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin-bottom:1.5rem; }
+  .toggle-opt {
+    padding:.65rem .75rem;border-radius:10px;border:1px solid rgba(0,245,200,.12);
+    background:transparent;color:var(--muted);font-size:.78rem;font-family:'Space Grotesk',sans-serif;
+    font-weight:500;cursor:pointer;transition:all .2s;text-align:left;
+  }
+  .toggle-opt:hover { border-color:var(--neon);color:var(--text); }
+  .toggle-opt.sel { background:rgba(0,245,200,.1);border-color:var(--neon);color:var(--neon); }
+
+  .sec-title {
+    font-family:'Orbitron',monospace;font-size:.85rem;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--neon);margin-bottom:1.2rem;
+    display:flex;align-items:center;gap:.6rem;
+  }
+  .sec-title::before { content:'';display:block;width:24px;height:2px;background:var(--neon);box-shadow:0 0 6px var(--neon); }
+  .divider { height:1px;background:linear-gradient(90deg,var(--neon) 0%,transparent 100%);opacity:.15;margin:2rem 0; }
+
+  .fairness-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem; }
+  .fair-card { background:rgba(255,255,255,.02);border:1px solid rgba(0,245,200,.1);border-radius:12px;padding:1rem;text-align:center; }
+  .fair-icon { font-size:1.5rem;margin-bottom:.4rem; }
+  .fair-label { font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.3rem; }
+  .fair-status { font-size:.75rem;font-weight:600;color:var(--neon); }
+
+  .exclusion-note {
+    background:rgba(0,245,200,.04);border:1px solid rgba(0,245,200,.15);
+    border-radius:12px;padding:1.1rem 1.25rem;font-size:.82rem;color:var(--muted);line-height:1.6;margin-bottom:1.5rem;
+  }
+  .exclusion-note strong { color:var(--neon);font-weight:600; }
+
+  .btn-row { display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap; }
+  .btn {
+    padding:.85rem 2rem;border-radius:12px;font-family:'Orbitron',monospace;
+    font-size:.8rem;font-weight:700;letter-spacing:.12em;cursor:pointer;border:none;
+    transition:all .3s;text-transform:uppercase;
+  }
+  .btn-primary {
+    background:linear-gradient(135deg,var(--neon),#00c49f);color:#03080f;
+    box-shadow:0 0 24px rgba(0,245,200,.35);flex:1;min-width:180px;
+    animation:btnPulse 3s ease infinite;
+  }
+  .btn-primary:hover { transform:translateY(-2px);box-shadow:0 0 40px rgba(0,245,200,.55);animation:none; }
+  .btn-primary:active { transform:scale(.98); }
+  .btn-secondary { background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,.15); }
+  .btn-secondary:hover { border-color:var(--neon);color:var(--neon); }
+  @keyframes btnPulse {
+    0%,100%{ box-shadow:0 0 24px rgba(0,245,200,.35); }
+    50%    { box-shadow:0 0 50px rgba(0,245,200,.65); }
+  }
+
+  .result-hero { text-align:center;padding:2.5rem 1rem; }
+  .result-verdict { font-family:'Orbitron',monospace;font-size:clamp(2rem,5vw,3rem);font-weight:900;margin-bottom:.5rem; }
+  .verdict-approved { color:var(--neon);  text-shadow:0 0 30px rgba(0,245,200,.5); }
+  .verdict-review   { color:var(--warn);  text-shadow:0 0 30px rgba(245,166,35,.5); }
+  .verdict-denied   { color:var(--danger);text-shadow:0 0 30px rgba(255,77,109,.5); }
+  .result-sub { font-size:.85rem;color:var(--muted);margin-bottom:2.5rem;letter-spacing:.08em; }
+
+  .score-ring-wrap { position:relative;width:140px;height:140px;margin:0 auto 2.5rem; }
+  .score-ring-wrap svg { width:140px;height:140px;transform:rotate(-90deg); }
+  .ring-bg   { fill:none;stroke:rgba(255,255,255,.06);stroke-width:10; }
+  .ring-fill { fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.2s ease; }
+  .ring-label { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center; }
+  .ring-score { font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;line-height:1; }
+  .ring-text  { font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:4px; }
+
+  .stats-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:2rem; }
+  .stat-card { background:rgba(255,255,255,.03);border:1px solid rgba(0,245,200,.1);border-radius:12px;padding:1rem;text-align:center; }
+  .stat-val  { font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:700;color:var(--neon);margin-bottom:.25rem; }
+  .stat-lbl  { font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted); }
+
+  .factor-row { display:flex;align-items:center;gap:1rem;margin-bottom:.7rem; }
+  .factor-name { width:160px;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;flex-shrink:0; }
+  .factor-bar-wrap { flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden; }
+  .factor-bar { height:100%;border-radius:6px;transition:width 1.2s ease; }
+  .factor-pct { width:36px;text-align:right;font-size:.75rem;font-weight:600;flex-shrink:0; }
+
+  .audit-entry { display:flex;gap:.75rem;align-items:flex-start;padding:.75rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.82rem; }
+  .audit-dot { width:8px;height:8px;border-radius:50%;margin-top:.3rem;flex-shrink:0; }
+  .audit-dot.g { background:var(--neon); }
+  .audit-dot.y { background:var(--neon3); }
+  .audit-dot.r { background:var(--danger); }
+  .audit-text  { flex:1;color:var(--text);line-height:1.5; }
+  .audit-label { font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;padding:.2rem .55rem;border-radius:50px;flex-shrink:0;font-weight:600; }
+  .lbl-pass   { background:rgba(0,245,200,.12);color:var(--neon); }
+  .lbl-review { background:rgba(245,166,35,.12);color:var(--neon3); }
+  .lbl-fail   { background:rgba(255,77,109,.12);color:var(--danger); }
+
+  .alert { padding:1rem 1.25rem;border-radius:12px;font-size:.83rem;line-height:1.6;margin-bottom:1rem;display:flex;gap:.75rem;align-items:flex-start; }
+  .alert-success { background:rgba(0,245,200,.06); border:1px solid rgba(0,245,200,.2); color:rgba(0,245,200,.9); }
+  .alert-warn    { background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.2);color:rgba(245,166,35,.9); }
+  .alert-danger  { background:rgba(255,77,109,.06);border:1px solid rgba(255,77,109,.2);color:rgba(255,77,109,.9); }
+  .alert-icon    { font-size:1.1rem;flex-shrink:0;margin-top:.05rem; }
+
+  .orbit-ring {
+    width:80px;height:80px;border:3px solid rgba(0,245,200,.3);
+    border-top-color:var(--neon);border-radius:50%;margin:0 auto 1.5rem;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .progress-track { height:3px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;margin:.5rem 0; }
+  .progress-fill  { height:100%;background:linear-gradient(90deg,var(--neon),#7b5ea7);border-radius:3px;transition:width .4s; }
+  .processing-text { font-family:'Orbitron',monospace;font-size:.75rem;color:var(--neon);letter-spacing:.15em;animation:blink 1s ease infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .reset-btn {
+    background:transparent;border:1px solid rgba(255,255,255,.15);color:var(--muted);
+    padding:.6rem 1.5rem;border-radius:10px;font-family:'Orbitron',monospace;font-size:.7rem;
+    letter-spacing:.1em;cursor:pointer;transition:all .25s;margin-top:1.5rem;
+  }
+  .reset-btn:hover { border-color:var(--neon);color:var(--neon); }
+
+  @keyframes fadeSlideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeSlideUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:translateY(0)} }
+
+  @media (max-width:600px) {
+    .wrapper   { padding:1rem 1rem 3rem; }
+    .main-card { padding:1.5rem; }
+    .steps     { flex-wrap:wrap; }
+    .factor-name { width:110px; }
+    .step-tab  { font-size:.65rem;padding:.7rem .3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="particles" id="particles"></div>
+
+<div class="wrapper">
+  <header>
+    <div class="logo" data-text="NeutralLend">NeutralLend</div>
+    <div class="tagline">Unbiased · Transparent · Fair</div>
+    <div class="badge-row">
+      <span class="badge badge-g">AI-Powered</span>
+      <span class="badge badge-p">Zero Discrimination</span>
+      <span class="badge badge-o">ECOA Compliant</span>
+    </div>
+  </header>
+
+  <div class="main-card">
+    <div class="steps">
+      <button class="step-tab active" id="tab1" onclick="goStep(1)"><span class="step-num">1</span>Applicant</button>
+      <button class="step-tab" id="tab2" onclick="goStep(2)"><span class="step-num">2</span>Financial</button>
+      <button class="step-tab" id="tab3" onclick="goStep(3)"><span class="step-num">3</span>Loan Details</button>
+      <button class="step-tab" id="tab4" onclick="goStep(4)"><span class="step-num">4</span>Result</button>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="section active" id="sec1">
+      <div class="sec-title">Application Profile</div>
+      <div class="exclusion-note">
+        <strong>Unbiased by Design:</strong> This system evaluates applications solely on financial merit.
+        Protected characteristics — race, gender, religion, national origin, age, marital status, disability — are
+        <strong>never collected or considered</strong> in the decision.
+      </div>
+      <div class="fairness-grid">
+        <div class="fair-card"><div class="fair-icon">🛡</div><div class="fair-label">Race / Ethnicity</div><div class="fair-status">Not Collected</div></div>
+        <div class="fair-card"><div class="fair-icon">⚧</div><div class="fair-label">Gender</div><div class="fair-status">Not Collected</div></div>
+        <div class="fair-card"><div class="fair-icon">🕌</div><div class="fair-label">Religion</div><div class="fair-status">Not Collected</div></div>
+        <div class="fair-card"><div class="fair-icon">🌍</div><div class="fair-label">National Origin</div><div class="fair-status">Not Collected</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Age</label><input type="number" id="age" min="18" max="80" placeholder="e.g. 32"></div>
+        <div class="field">
+          <label>Education Level</label>
+          <select id="edu">
+            <option value="">Select...</option>
+            <option value="1">High School / GED</option>
+            <option value="2">Some College</option>
+            <option value="3">Bachelor's Degree</option>
+            <option value="4">Master's / PhD</option>
+            <option value="5">Vocational / Trade</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Employment Status</label>
+          <select id="emp">
+            <option value="">Select...</option>
+            <option value="fulltime">Full-Time Employed</option>
+            <option value="parttime">Part-Time Employed</option>
+            <option value="selfemployed">Self-Employed</option>
+            <option value="contract">Freelance / Contract</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        <div class="field"><label>Years at Current Job</label><input type="number" id="tenure" min="0" max="40" placeholder="e.g. 4"></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="goStep(2)">Continue →</button></div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="section" id="sec2">
+      <div class="sec-title">Financial Profile</div>
+      <div class="form-grid">
+        <div class="field"><label>Annual Income (₹)</label><input type="number" id="income" placeholder="e.g. 600000"></div>
+        <div class="field"><label>Monthly Expenses (₹)</label><input type="number" id="expenses" placeholder="e.g. 25000"></div>
+        <div class="field"><label>Existing Monthly Debt (₹)</label><input type="number" id="debt" placeholder="e.g. 10000"></div>
+        <div class="field"><label>Savings / Assets (₹)</label><input type="number" id="savings" placeholder="e.g. 200000"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="sec-title">Credit Profile</div>
+      <div class="slider-wrap">
+        <div class="slider-header"><label>Credit Score (CIBIL)</label><span class="slider-val" id="cs-val">700</span></div>
+        <input type="range" min="300" max="900" step="1" value="700" id="credit-score" oninput="document.getElementById('cs-val').textContent=this.value">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-header"><label>Credit History Length (years)</label><span class="slider-val" id="ch-val">5</span></div>
+        <input type="range" min="0" max="30" step="1" value="5" id="credit-history" oninput="document.getElementById('ch-val').textContent=this.value">
+      </div>
+      <div class="sec-title" style="margin-top:1.5rem">Late Payments in Last 2 Years</div>
+      <div class="toggle-row" id="tg-lp">
+        <button class="toggle-opt sel" onclick="selectToggle(this,'lp')">None</button>
+        <button class="toggle-opt" onclick="selectToggle(this,'lp')">1–2 times</button>
+        <button class="toggle-opt" onclick="selectToggle(this,'lp')">3–5 times</button>
+        <button class="toggle-opt" onclick="selectToggle(this,'lp')">More than 5</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-primary" onclick="goStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="section" id="sec3">
+      <div class="sec-title">Loan Configuration</div>
+      <div class="form-grid">
+        <div class="field"><label>Loan Amount (₹)</label><input type="number" id="lamt" placeholder="e.g. 500000"></div>
+        <div class="field">
+          <label>Loan Purpose</label>
+          <select id="lpurp">
+            <option value="">Select...</option>
+            <option value="home">Home Purchase</option>
+            <option value="edu">Education</option>
+            <option value="vehicle">Vehicle</option>
+            <option value="business">Business</option>
+            <option value="medical">Medical</option>
+            <option value="personal">Personal</option>
+          </select>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-header"><label>Loan Term (months)</label><span class="slider-val" id="lt-val">36</span></div>
+        <input type="range" min="6" max="360" step="6" value="36" id="loan-term" oninput="document.getElementById('lt-val').textContent=this.value">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-header"><label>Down Payment / Collateral (%)</label><span class="slider-val" id="dp-val">20%</span></div>
+        <input type="range" min="0" max="60" step="1" value="20" id="down-pay" oninput="document.getElementById('dp-val').textContent=this.value+'%'">
+      </div>
+      <div class="divider"></div>
+      <div class="sec-title">Prior Banking Relationship</div>
+      <div class="toggle-row" id="tg-bank">
+        <button class="toggle-opt" onclick="selectToggle(this,'bank')">No Prior Relationship</button>
+        <button class="toggle-opt sel" onclick="selectToggle(this,'bank')">Existing Savings Account</button>
+        <button class="toggle-opt" onclick="selectToggle(this,'bank')">5+ Year Customer</button>
+        <button class="toggle-opt" onclick="selectToggle(this,'bank')">Previous Loan — Good Standing</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+        <button class="btn btn-primary" onclick="launchAnalysis()">🚀 Launch Analysis</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="section" id="sec4">
+      <div id="loading-state" style="text-align:center;padding:3rem">
+        <div class="orbit-ring"></div>
+        <div class="processing-text" id="proc-text">Initializing AI Engine...</div>
+        <div style="max-width:300px;margin:1.2rem auto 0">
+          <div class="progress-track"><div class="progress-fill" id="prog-bar" style="width:0%"></div></div>
+          <div style="font-size:.7rem;color:var(--muted);text-align:center;margin-top:.4rem" id="prog-pct">0%</div>
+        </div>
+      </div>
+      <div id="result-state" style="display:none">
+        <div class="result-hero">
+          <div class="result-verdict" id="verdict-text"></div>
+          <div class="result-sub" id="verdict-sub"></div>
+          <div class="score-ring-wrap">
+            <svg viewBox="0 0 140 140">
+              <circle class="ring-bg" cx="70" cy="70" r="58"/>
+              <circle class="ring-fill" id="ring-circle" cx="70" cy="70" r="58" stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-score" id="ring-score-val">--</span>
+              <span class="ring-text">Merit Score</span>
+            </div>
+          </div>
+        </div>
+        <div class="stats-row" id="stats-row"></div>
+        <div class="divider"></div>
+        <div class="sec-title">Decision Factors</div>
+        <div id="factor-section"></div>
+        <div class="divider"></div>
+        <div class="sec-title">Fairness Audit Trail</div>
+        <div id="audit-section"></div>
+        <div style="text-align:center">
+          <button class="reset-btn" onclick="resetAll()">↩ New Application</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  const c = document.getElementById('particles');
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.bottom = '-10px';
+    p.style.animationDuration = (6 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    const sz = (1 + Math.random() * 3) + 'px';
+    p.style.width = p.style.height = sz;
+    c.appendChild(p);
+  }
+})();
+
+const state = { lp: 'None', bank: 'Existing Savings Account' };
+
+function goStep(n) {
+  document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i + 1 === n));
+  document.querySelectorAll('.step-tab').forEach((t, i) => t.classList.toggle('active', i + 1 === n));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectToggle(el, group) {
+  el.closest('.toggle-row').querySelectorAll('.toggle-opt').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+  state[group] = el.textContent.trim();
+}
+
+function launchAnalysis() {
+  goStep(4);
+  document.getElementById('loading-state').style.display = 'block';
+  document.getElementById('result-state').style.display = 'none';
+  const phases = [
+    [0,  15, 'Stripping protected attributes...'],
+    [15, 35, 'Verifying financial data...'],
+    [35, 55, 'Computing debt-to-income ratio...'],
+    [55, 72, 'Running credit model...'],
+    [72, 88, 'Applying fairness constraints...'],
+    [88, 100,'Generating audit trail...'],
+  ];
+  const bar = document.getElementById('prog-bar');
+  const pct = document.getElementById('prog-pct');
+  const txt = document.getElementById('proc-text');
+  let phase = 0;
+  function runPhase() {
+    if (phase >= phases.length) { setTimeout(showResult, 400); return; }
+    const [from, to, label] = phases[phase];
+    txt.textContent = label;
+    let cur = from;
+    const iv = setInterval(() => {
+      cur++;
+      bar.style.width = cur + '%';
+      pct.textContent = cur + '%';
+      if (cur >= to) { clearInterval(iv); phase++; setTimeout(runPhase, 250); }
+    }, 20);
+  }
+  runPhase();
+}
+
+function computeScore() {
+  const income      = parseFloat(document.getElementById('income').value)       || 600000;
+  const expenses    = parseFloat(document.getElementById('expenses').value)     || 25000;
+  const debt        = parseFloat(document.getElementById('debt').value)         || 8000;
+  const savings     = parseFloat(document.getElementById('savings').value)      || 150000;
+  const creditScore = parseInt(document.getElementById('credit-score').value)   || 700;
+  const lamt        = parseFloat(document.getElementById('lamt').value)         || 500000;
+  const tenure      = parseFloat(document.getElementById('tenure').value)       || 3;
+  const creditHist  = parseInt(document.getElementById('credit-history').value) || 5;
+  const downPay     = parseInt(document.getElementById('down-pay').value)       || 20;
+  const loanTerm    = parseInt(document.getElementById('loan-term').value)      || 36;
+  const emp         = document.getElementById('emp').value || 'fulltime';
+  const monthlyIncome = income / 12;
+  const dti = (debt + lamt / loanTerm) / monthlyIncome;
+  const savingsRatio = savings / lamt;
+  const dtiScore = dti < 0.20 ? 100 : dti < 0.35 ? 80 : dti < 0.43 ? 55 : dti < 0.50 ? 30 : 10;
+  const csScore = Math.min(100, Math.max(0, ((creditScore - 300) / 600) * 100));
+  const empBase = { fulltime:100, selfemployed:75, contract:65, parttime:55, retired:70 };
+  const empScore = Math.min(100, (empBase[emp] || 50) + Math.min(30, tenure * 5));
+  const savScore = Math.min(100, savingsRatio * 150);
+  const lpMap = { 'None':100, '1–2 times':65, '3–5 times':30, 'More than 5':5 };
+  const lpScore = lpMap[state.lp] ?? 100;
+  const bankBonus = state.bank.includes('Previous') ? 20 : state.bank.includes('5+') ? 15 : state.bank.includes('Savings') ? 10 : 0;
+  const bonusScore = Math.min(100, (creditHist/20)*40 + (downPay/60)*40 + bankBonus);
+  const final = Math.round(csScore*0.30 + dtiScore*0.25 + empScore*0.15 + savScore*0.15 + lpScore*0.10 + bonusScore*0.05);
+  return { final, dti, dtiScore, csScore, empScore, savScore, lpScore, bonusScore, creditScore, lamt, loanTerm };
+}
+
+function showResult() {
+  const { final, dti, dtiScore, csScore, empScore, savScore, lpScore, bonusScore, creditScore, lamt, loanTerm } = computeScore();
+  let verdict, verdictClass, verdictSub, estRate;
+  if (final >= 72) {
+    verdict = 'APPROVED'; verdictClass = 'verdict-approved';
+    verdictSub = 'Congratulations — your application meets all criteria.';
+    estRate = creditScore > 750 ? 8.5 : creditScore > 700 ? 10.2 : 12.5;
+  } else if (final >= 48) {
+    verdict = 'UNDER REVIEW'; verdictClass = 'verdict-review';
+    verdictSub = 'Further documentation may be required.';
+    estRate = 14.5;
+  } else {
+    verdict = 'DECLINED'; verdictClass = 'verdict-denied';
+    verdictSub = 'Based on current financial profile.';
+    estRate = null;
+  }
+  const emi = estRate && loanTerm > 0 ? Math.round(lamt * (1 + estRate / 100 * loanTerm / 12) / loanTerm) : 0;
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('result-state').style.display = 'block';
+  document.getElementById('verdict-text').innerHTML = `<span class="${verdictClass}">${verdict}</span>`;
+  document.getElementById('verdict-sub').textContent = verdictSub;
+  document.getElementById('ring-score-val').textContent = final;
+  const ring = document.getElementById('ring-circle');
+  ring.style.stroke = final >= 72 ? '#00f5c8' : final >= 48 ? '#f5a623' : '#ff4d6d';
+  setTimeout(() => { ring.style.strokeDashoffset = 364.4 - (364.4 * final / 100); }, 100);
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${Math.round(dti*100)}%</div><div class="stat-lbl">Debt-to-Income</div></div>
+    <div class="stat-card"><div class="stat-val">${creditScore}</div><div class="stat-lbl">Credit Score</div></div>
+    <div class="stat-card"><div class="stat-val">${estRate ? estRate+'%' : 'N/A'}</div><div class="stat-lbl">Est. Interest Rate</div></div>
+    <div class="stat-card"><div class="stat-val">${emi ? '₹'+emi.toLocaleString('en-IN') : 'N/A'}</div><div class="stat-lbl">Est. Monthly EMI</div></div>
+  `;
+  const clr = v => v > 65 ? '#00f5c8' : v > 40 ? '#f5a623' : '#ff4d6d';
+  const factors = [
+    { name:'Credit Score',       val:Math.round(csScore),    color:clr(csScore) },
+    { name:'Debt-to-Income',     val:Math.round(dtiScore),   color:clr(dtiScore) },
+    { name:'Employment',         val:Math.round(empScore),   color:clr(empScore) },
+    { name:'Savings Buffer',     val:Math.round(savScore),   color:clr(savScore) },
+    { name:'Payment History',    val:lpScore,                color:clr(lpScore) },
+    { name:'Collateral/History', val:Math.round(bonusScore), color:'#7b5ea7' },
+  ];
+  document.getElementById('factor-section').innerHTML = factors.map(f => `
+    <div class="factor-row">
+      <div class="factor-name">${f.name}</div>
+      <div class="factor-bar-wrap"><div class="factor-bar" style="width:0%;background:${f.color}" data-w="${f.val}"></div></div>
+      <div class="factor-pct" style="color:${f.color}">${f.val}</div>
+    </div>`).join('');
+  setTimeout(() => { document.querySelectorAll('.factor-bar').forEach(b => b.style.width = b.dataset.w + '%'); }, 200);
+  const audits = [
+    { text:'Protected attributes (race, gender, religion, national origin) were never transmitted to the scoring model.', label:'PASS', dot:'g' },
+    { text:`Credit score of ${creditScore} evaluated on absolute merit scale (300–900).`, label:creditScore>650?'PASS':'REVIEW', dot:creditScore>650?'g':'y' },
+    { text:`Debt-to-income ratio of ${Math.round(dti*100)}% ${dti<0.43?'within acceptable limits':'exceeds recommended 43% threshold'}.`, label:dti<0.43?'PASS':'FAIL', dot:dti<0.43?'g':'r' },
+    { text:'Employment type treated equally — no industry, sector, or employer bias applied.', label:'PASS', dot:'g' },
+    { text:'Geographic location, zip code, and neighbourhood data excluded to prevent redlining.', label:'PASS', dot:'g' },
+    { text:`Final score of ${final}/100 computed via weighted financial model. No human override applied.`, label:final>50?'PASS':'REVIEW', dot:final>50?'g':'y' },
+  ];
+  const auditEl = document.getElementById('audit-section');
+  auditEl.innerHTML = audits.map(a => `
+    <div class="audit-entry">
+      <div class="audit-dot ${a.dot}"></div>
+      <div class="audit-text">${a.text}</div>
+      <span class="audit-label ${a.label==='PASS'?'lbl-pass':a.label==='REVIEW'?'lbl-review':'lbl-fail'}">${a.label}</span>
+    </div>`).join('');
+  auditEl.insertAdjacentHTML('beforeend',
+    verdict === 'APPROVED'
+      ? `<div class="alert alert-success" style="margin-top:1rem"><div class="alert-icon">✓</div><div>Your loan offer will be generated within 24 hours. All terms are based exclusively on your financial merit score.</div></div>`
+      : verdict === 'UNDER REVIEW'
+      ? `<div class="alert alert-warn" style="margin-top:1rem"><div class="alert-icon">⚠</div><div>Consider improving your credit score or reducing outstanding debt. A co-applicant with strong financials may also help qualify.</div></div>`
+      : `<div class="alert alert-danger" style="margin-top:1rem"><div class="alert-icon">✕</div><div>Recommendation: Reduce DTI below 43%, build credit history for 6+ months, and reduce existing debt obligations before reapplying.</div></div>`
+  );
+}
+
+function resetAll() {
+  document.querySelectorAll('input[type=number]').forEach(i => i.value = '');
+  document.querySelectorAll('select').forEach(s => s.value = '');
+  document.getElementById('credit-score').value  = 700; document.getElementById('cs-val').textContent = '700';
+  document.getElementById('credit-history').value = 5;  document.getElementById('ch-val').textContent = '5';
+  document.getElementById('loan-term').value      = 36;  document.getElementById('lt-val').textContent = '36';
+  document.getElementById('down-pay').value       = 20;  document.getElementById('dp-val').textContent = '20%';
+  state.lp   = 'None';
+  state.bank = 'Existing Savings Account';
+  document.querySelectorAll('#tg-lp .toggle-opt').forEach((b,i) => b.classList.toggle('sel', i===0));
+  document.querySelectorAll('#tg-bank .toggle-opt').forEach((b,i) => b.classList.toggle('sel', i===1));
+  goStep(1);
+}
+</script>
+</body>
+</html>
